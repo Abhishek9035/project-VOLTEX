@@ -1,0 +1,1 @@
+-- Initial migration placeholder. Add service-owned tables here.

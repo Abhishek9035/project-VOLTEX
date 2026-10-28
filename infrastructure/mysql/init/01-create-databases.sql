@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXISTS voltex_user_service;
+CREATE DATABASE IF NOT EXISTS voltex_station_service;
+CREATE DATABASE IF NOT EXISTS voltex_command_service;
+CREATE DATABASE IF NOT EXISTS voltex_charging_service;
+CREATE DATABASE IF NOT EXISTS voltex_billing_service;
+GRANT ALL PRIVILEGES ON voltex_user_service.* TO 'voltex'@'%';
+GRANT ALL PRIVILEGES ON voltex_station_service.* TO 'voltex'@'%';
+GRANT ALL PRIVILEGES ON voltex_command_service.* TO 'voltex'@'%';
+GRANT ALL PRIVILEGES ON voltex_charging_service.* TO 'voltex'@'%';
+GRANT ALL PRIVILEGES ON voltex_billing_service.* TO 'voltex'@'%';
+FLUSH PRIVILEGES;

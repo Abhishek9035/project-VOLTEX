@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: station-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/voltex_station_service?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:voltex}
+    password: ${DB_PASSWORD:voltex_dev_password}
+server:
+  port: ${SERVER_PORT:8082}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

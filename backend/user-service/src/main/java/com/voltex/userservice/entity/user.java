@@ -54,6 +54,7 @@ public class user {
 		updatedAt= LocalDateTime.now();	 // recording the time of update
 	}
 	
+	
 	public LocalDateTime getUpdatedAt() {
 		return updatedAt;
 	}

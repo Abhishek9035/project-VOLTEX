@@ -21,8 +21,8 @@ public class securityConfig {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-		http.csrf(AbstractHttpConfigurer::disable).authorizeHttpRequests(auth -> auth
-				.requestMatchers(HttpMethod.POST, "/api/users/register").permitAll().anyRequest().authenticated());
+		http.csrf(AbstractHttpConfigurer::disable).authorizeHttpRequests(
+				auth -> auth.requestMatchers("/api/users/**").permitAll().anyRequest().authenticated());
 
 		return http.build();
 	}

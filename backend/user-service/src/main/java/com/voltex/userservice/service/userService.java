@@ -1,79 +1,92 @@
 package com.voltex.userservice.service;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
+
 import org.springframework.stereotype.Service;
 
+import com.voltex.userservice.dto.LoginRequest;
+import com.voltex.userservice.dto.LoginResponse;
 import com.voltex.userservice.dto.changePasswordRequest;
 import com.voltex.userservice.dto.updateProfileRequest;
 import com.voltex.userservice.dto.userRequest;
-import com.voltex.userservice.dto.userResponse;
-import com.voltex.userservice.entity.user;
-import com.voltex.userservice.exception.duplicateResourceException;
-import com.voltex.userservice.exception.invalidRequestException;
-import com.voltex.userservice.exception.resourceNotFoundException;
-import com.voltex.userservice.repository.userRepository;
+import com.voltex.userservice.dto.UserResponse;
+import com.voltex.userservice.entity.User;
+import com.voltex.userservice.enums.UserRole;
+import com.voltex.userservice.exception.DuplicateResourceException;
+import com.voltex.userservice.exception.InvalidRequestException;
+import com.voltex.userservice.exception.ResourceNotFoundException;
+import com.voltex.userservice.repository.UserRepository;
 
 @Service
-public class userService {
+public class UserService {
 
-	private final userRepository userRepository;
+	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
+	private final JwtService jwtService;
 
-	public userService(userRepository userRepository, PasswordEncoder passwordEncoder) {
+	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
 
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
+		this.jwtService = jwtService;
 	}
 
 	// This method represent registering the user data
-	public userResponse registerUser(userRequest request) {
+	public UserResponse registerUser(userRequest request) {
 
 		String email = request.getEmail().trim().toLowerCase();
 
 		if (userRepository.existsByEmail(email)) {
-			throw new duplicateResourceException("Email is already registered");
+			throw new DuplicateResourceException("Email is already registered");
 		}
 
-		user user = new user();
+		User user = new User();
 
 		user.setFullName(request.getFullName().trim());
 		user.setEmail(email);
 		user.setPassword(passwordEncoder.encode(request.getPassword()));
 		user.setPhone(request.getPhone());
-		user.setRole("USER");
+
+		// if the user email ends with @voltex.com then the user role will set as
+		// "ADMIN" else "USER"
+		if (request.getEmail().toLowerCase().endsWith("@voltex.com")) {
+			user.setRole(UserRole.ADMIN);
+		} else {
+			user.setRole(UserRole.USER);
+		}
 		user.setActive(true);
 
-		user savedUser = userRepository.save(user);
+		User savedUser = userRepository.save(user);
 
-		return new userResponse(savedUser.getId(), savedUser.getFullName(), savedUser.getEmail(), savedUser.getPhone(),
+		return new UserResponse(savedUser.getId(), savedUser.getFullName(), savedUser.getEmail(), savedUser.getPhone(),
 				savedUser.getRole(), savedUser.isActive(), savedUser.getCreatedAt());
 	}
 
 	// Retrieve a profile
-	public userResponse getProfile(Long userId) {
-		user user = userRepository.findByIdAndActiveTrue(userId)
-				.orElseThrow(() -> new resourceNotFoundException("Active user not found"));
+	public UserResponse getProfile(Long userId) {
+		User user = userRepository.findByIdAndActiveTrue(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("Active user not found"));
 
 		return toUserResponse(user);
 	}
 
 	// Updating a profile
-	public userResponse updateProfile(Long userId, updateProfileRequest request) {
+	public UserResponse updateProfile(Long userId, updateProfileRequest request) {
 
-		user user = userRepository.findByIdAndActiveTrue(userId)
-				.orElseThrow(() -> new resourceNotFoundException("Active user not found"));
+		User user = userRepository.findByIdAndActiveTrue(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("Active user not found"));
 
 		user.setFullName(request.getFullName().trim());
 		user.setPhone(request.getPhone());
 
-		user updatedUser = userRepository.save(user);
+		User updatedUser = userRepository.save(user);
 		return toUserResponse(updatedUser);
 	}
 
 	// Deactivate a profile
 	public void deactivateAccount(Long userId) {
-		user user = userRepository.findByIdAndActiveTrue(userId)
-				.orElseThrow(() -> new resourceNotFoundException("Active user not found"));
+		User user = userRepository.findByIdAndActiveTrue(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("Active user not found"));
 
 		user.setActive(false);
 		userRepository.save(user);
@@ -82,11 +95,11 @@ public class userService {
 	// Change the password
 	public void changePassword(Long userId, changePasswordRequest request) {
 
-		user user = userRepository.findByIdAndActiveTrue(userId)
-				.orElseThrow(() -> new resourceNotFoundException("Active user not found"));
+		User user = userRepository.findByIdAndActiveTrue(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("Active user not found"));
 
 		if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
-			throw new invalidRequestException("Current password is incorrect");
+			throw new InvalidRequestException("Current password is incorrect");
 		}
 
 		user.setPassword(passwordEncoder.encode(request.getNewPassword()));
@@ -94,8 +107,27 @@ public class userService {
 		userRepository.save(user);
 	}
 
-	private userResponse toUserResponse(user user) {
-		return new userResponse(user.getId(), user.getFullName(), user.getEmail(), user.getPhone(), user.getRole(),
+	private UserResponse toUserResponse(User user) {
+		return new UserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getPhone(), user.getRole(),
 				user.isActive(), user.getCreatedAt());
+	}
+
+	public LoginResponse login(LoginRequest request) {
+
+		String email = request.getEmail().trim().toLowerCase();
+
+		User existingUser = userRepository.findByEmail(email).filter(userObj -> userObj.isActive())
+				.orElseThrow(() -> new InvalidRequestException("Invalid email or password"));
+
+		if (!passwordEncoder.matches(request.getPassword(), existingUser.getPassword())) {
+
+			throw new InvalidRequestException("Invalid email or password");
+		}
+
+		String token = jwtService.generateToken(existingUser.getEmail(), existingUser.getRole());
+
+		return new LoginResponse(token, "Bearer", existingUser.getId(), existingUser.getEmail(),
+				existingUser.getRole());
+
 	}
 }

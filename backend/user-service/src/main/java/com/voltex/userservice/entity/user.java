@@ -2,8 +2,12 @@ package com.voltex.userservice.entity;
 
 import java.time.LocalDateTime;
 
+import com.voltex.userservice.enums.UserRole;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -13,7 +17,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "users")
-public class user {
+public class User {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,8 +35,9 @@ public class user {
 	@Column(length = 15)
 	private String phone;
 
-	@Column(nullable = false, length = 20)
-	private String role = "USER";
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private UserRole role;
 
 	@Column(nullable = false)
 	private boolean active = true;
@@ -45,7 +50,7 @@ public class user {
 	private LocalDateTime updatedAt;
 
 	// Default constructor required by JPA
-	public user() {
+	public User() {
 	}
 
 	@PrePersist
@@ -107,11 +112,11 @@ public class user {
 		this.phone = phone;
 	}
 
-	public String getRole() {
+	public UserRole getRole() {
 		return role;
 	}
 
-	public void setRole(String role) {
+	public void setRole(UserRole role) {
 		this.role = role;
 	}
 

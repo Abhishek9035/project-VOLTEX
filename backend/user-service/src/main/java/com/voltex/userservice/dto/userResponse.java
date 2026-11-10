@@ -2,20 +2,22 @@ package com.voltex.userservice.dto;
 
 import java.time.LocalDateTime;
 
-public class userResponse {
+import com.voltex.userservice.enums.UserRole;
+
+public class UserResponse {
 
 	private Long id;
 	private String fullName;
 	private String email;
 	private String phone;
-	private String role;
+	private UserRole role;
 	private boolean active;
 	private LocalDateTime createdAt;
 
-	public userResponse() {
+	public UserResponse() {
 	}
 
-	public userResponse(Long id, String fullName, String email, String phone, String role, boolean active,
+	public UserResponse(Long id, String fullName, String email, String phone, UserRole role, boolean active,
 			LocalDateTime createdAt) {
 
 		this.id = id;
@@ -43,7 +45,7 @@ public class userResponse {
 		return phone;
 	}
 
-	public String getRole() {
+	public UserRole getRole() {
 		return role;
 	}
 

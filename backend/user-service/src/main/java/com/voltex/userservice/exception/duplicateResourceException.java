@@ -1,8 +1,8 @@
 package com.voltex.userservice.exception;
 
-public class duplicateResourceException extends RuntimeException {
+public class DuplicateResourceException extends RuntimeException {
 
-	public duplicateResourceException(String message) {
+	public DuplicateResourceException(String message) {
 		super(message);
 	}
 

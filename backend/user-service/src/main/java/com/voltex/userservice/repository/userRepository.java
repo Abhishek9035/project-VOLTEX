@@ -2,18 +2,19 @@ package com.voltex.userservice.repository;
 
 import java.util.Optional;
 
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.voltex.userservice.entity.user;
+import com.voltex.userservice.entity.User;
 
 @Repository
-public interface userRepository extends JpaRepository<user, Long> {
+public interface UserRepository extends JpaRepository<User, Long> {
 
-	Optional<user> findByEmail(String email);
+	Optional<User> findByEmail(String email);
 
 	boolean existsByEmail(String email);
 	
-	Optional<user> findByIdAndActiveTrue(Long id); //look up an account only when it is active 
+	Optional<User> findByIdAndActiveTrue(Long id); //look up an account only when it is active 
 
 }

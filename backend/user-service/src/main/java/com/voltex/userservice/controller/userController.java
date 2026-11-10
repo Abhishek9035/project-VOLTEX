@@ -1,5 +1,6 @@
 package com.voltex.userservice.controller;
 
+import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,47 +12,53 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.voltex.userservice.dto.LoginRequest;
+import com.voltex.userservice.dto.LoginResponse;
+import com.voltex.userservice.dto.UserResponse;
 import com.voltex.userservice.dto.changePasswordRequest;
 import com.voltex.userservice.dto.updateProfileRequest;
 import com.voltex.userservice.dto.userRequest;
-import com.voltex.userservice.dto.userResponse;
-import com.voltex.userservice.service.userService;
+import com.voltex.userservice.entity.User;
+import com.voltex.userservice.exception.ResourceNotFoundException;
+import com.voltex.userservice.repository.UserRepository;
+import com.voltex.userservice.service.UserService;
 
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("api/users")
-public class userController {
+public class UserController {
 
-	private final userService userService;
+	private final UserService userService;
 
-	public userController(userService userService) {
+	public UserController(UserService userService) {
 		this.userService = userService;
+		
 	}
 
 	// create and save the data of the user
 	@PostMapping("/register")
-	public ResponseEntity<userResponse> registerUser(@Valid @RequestBody userRequest request) {
+	public ResponseEntity<UserResponse> registerUser(@Valid @RequestBody userRequest request) {
 
-		userResponse response = userService.registerUser(request);
+		UserResponse response = userService.registerUser(request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 
 	// Retrieve user profile
 	@GetMapping("/{userId}")
-	public ResponseEntity<userResponse> getProfile(@PathVariable("userId") Long userId) {
+	public ResponseEntity<UserResponse> getProfile(@PathVariable("userId") Long userId) {
 
-		userResponse response = userService.getProfile(userId);
+		UserResponse response = userService.getProfile(userId);
 
 		return ResponseEntity.ok(response);
 	}
 
 	// Update user profile
 	@PutMapping("/{userId}")
-	public ResponseEntity<userResponse> updateProfile(@PathVariable("userId") Long userId,
+	public ResponseEntity<UserResponse> updateProfile(@PathVariable("userId") Long userId,
 			@Valid @RequestBody updateProfileRequest request) {
 
-		userResponse response = userService.updateProfile(userId, request);
+		UserResponse response = userService.updateProfile(userId, request);
 
 		return ResponseEntity.ok(response);
 	}
@@ -73,6 +80,15 @@ public class userController {
 		userService.changePassword(userId, request);
 
 		return ResponseEntity.ok("Password changed successfully");
+	}
+
+	// User Account management login request
+	@PostMapping("/login")
+	public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+
+		LoginResponse response = userService.login(request);
+
+		return ResponseEntity.ok(response);
 	}
 
 }

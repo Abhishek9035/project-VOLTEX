@@ -1,11 +1,11 @@
 package com.voltex.userservice.exception;
 
 import java.util.HashMap;
+
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -13,11 +13,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.voltex.userservice.dto.errorResponse;
 
 @RestControllerAdvice
-public class globalExceptionHandler {
+public class GlobalExceptionHandler {
 
 	// Handle invalid business operations
-	@ExceptionHandler(resourceNotFoundException.class)
-	public ResponseEntity<errorResponse> handleNotFound(resourceNotFoundException ex) {
+	@ExceptionHandler(ResourceNotFoundException.class)
+	public ResponseEntity<errorResponse> handleNotFound(ResourceNotFoundException ex) {
 
 		errorResponse error = new errorResponse(404, "Not Found", ex.getMessage());
 
@@ -25,8 +25,8 @@ public class globalExceptionHandler {
 	}
 
 	// 409 - Duplicate resource
-	@ExceptionHandler(duplicateResourceException.class)
-	public ResponseEntity<errorResponse> handleDuplicate(duplicateResourceException ex) {
+	@ExceptionHandler(DuplicateResourceException.class)
+	public ResponseEntity<errorResponse> handleDuplicate(DuplicateResourceException ex) {
 
 		errorResponse error = new errorResponse(409, "Conflict", ex.getMessage());
 
@@ -34,8 +34,8 @@ public class globalExceptionHandler {
 	}
 
 	// 400 - Invalid business request
-	@ExceptionHandler(invalidRequestException.class)
-	public ResponseEntity<errorResponse> handleInvalidRequest(invalidRequestException ex) {
+	@ExceptionHandler(InvalidRequestException.class)
+	public ResponseEntity<errorResponse> handleInvalidRequest(InvalidRequestException ex) {
 
 		errorResponse error = new errorResponse(400, "Bad Request", ex.getMessage());
 

@@ -1,8 +1,8 @@
 package com.voltex.userservice.exception;
 
-public class invalidRequestException extends RuntimeException {
+public class InvalidRequestException extends RuntimeException {
 	
-	public invalidRequestException(String message) {
+	public InvalidRequestException(String message) {
 		super(message);
 	}
 

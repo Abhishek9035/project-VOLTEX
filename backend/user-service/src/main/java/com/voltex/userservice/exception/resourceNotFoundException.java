@@ -1,8 +1,8 @@
 package com.voltex.userservice.exception;
 
-public class resourceNotFoundException extends RuntimeException {
+public class ResourceNotFoundException extends RuntimeException {
 
-	public resourceNotFoundException(String message) {
+	public ResourceNotFoundException(String message) {
 		super(message);
 	}
 

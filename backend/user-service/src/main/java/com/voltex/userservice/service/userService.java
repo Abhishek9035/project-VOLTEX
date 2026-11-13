@@ -2,13 +2,14 @@ package com.voltex.userservice.service;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+
 import org.springframework.stereotype.Service;
 
 import com.voltex.userservice.dto.LoginRequest;
 import com.voltex.userservice.dto.LoginResponse;
-import com.voltex.userservice.dto.changePasswordRequest;
-import com.voltex.userservice.dto.updateProfileRequest;
-import com.voltex.userservice.dto.userRequest;
+import com.voltex.userservice.dto.ChangePasswordRequest;
+import com.voltex.userservice.dto.UpdateProfileRequest;
+import com.voltex.userservice.dto.UserRequest;
 import com.voltex.userservice.dto.UserResponse;
 import com.voltex.userservice.entity.User;
 import com.voltex.userservice.enums.UserRole;
@@ -32,7 +33,7 @@ public class UserService {
 	}
 
 	// This method represent registering the user data
-	public UserResponse registerUser(userRequest request) {
+	public UserResponse registerUser(UserRequest request) {
 
 		String email = request.getEmail().trim().toLowerCase();
 
@@ -71,7 +72,7 @@ public class UserService {
 	}
 
 	// Updating a profile
-	public UserResponse updateProfile(Long userId, updateProfileRequest request) {
+	public UserResponse updateProfile(Long userId, UpdateProfileRequest request) {
 
 		User user = userRepository.findByIdAndActiveTrue(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("Active user not found"));
@@ -93,7 +94,7 @@ public class UserService {
 	}
 
 	// Change the password
-	public void changePassword(Long userId, changePasswordRequest request) {
+	public void changePassword(Long userId, ChangePasswordRequest request) {
 
 		User user = userRepository.findByIdAndActiveTrue(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("Active user not found"));

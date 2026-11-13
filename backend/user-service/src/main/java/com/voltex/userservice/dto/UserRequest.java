@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public class userRequest {
+public class UserRequest {
 
 	@NotBlank(message = "Full name is required")
 	@Size(max = 50, message = "Full name cannot exceed 50 characters")
@@ -22,7 +22,7 @@ public class userRequest {
 	@Size(max = 13, message = "Phone number cannot exceed 13 characters")
 	private String phone;
 
-	public userRequest() {
+	public UserRequest() {
     }
 
 	public String getFullName() {

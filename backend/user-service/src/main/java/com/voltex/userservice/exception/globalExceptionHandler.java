@@ -2,6 +2,7 @@ package com.voltex.userservice.exception;
 
 import java.util.HashMap;
 
+
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -10,34 +11,34 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.voltex.userservice.dto.errorResponse;
+import com.voltex.userservice.dto.ErrorResponse;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
 	// Handle invalid business operations
 	@ExceptionHandler(ResourceNotFoundException.class)
-	public ResponseEntity<errorResponse> handleNotFound(ResourceNotFoundException ex) {
+	public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
 
-		errorResponse error = new errorResponse(404, "Not Found", ex.getMessage());
+		ErrorResponse error = new ErrorResponse(404, "Not Found", ex.getMessage());
 
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
 	}
 
 	// 409 - Duplicate resource
 	@ExceptionHandler(DuplicateResourceException.class)
-	public ResponseEntity<errorResponse> handleDuplicate(DuplicateResourceException ex) {
+	public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateResourceException ex) {
 
-		errorResponse error = new errorResponse(409, "Conflict", ex.getMessage());
+		ErrorResponse error = new ErrorResponse(409, "Conflict", ex.getMessage());
 
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
 	}
 
 	// 400 - Invalid business request
 	@ExceptionHandler(InvalidRequestException.class)
-	public ResponseEntity<errorResponse> handleInvalidRequest(InvalidRequestException ex) {
+	public ResponseEntity<ErrorResponse> handleInvalidRequest(InvalidRequestException ex) {
 
-		errorResponse error = new errorResponse(400, "Bad Request", ex.getMessage());
+		ErrorResponse error = new ErrorResponse(400, "Bad Request", ex.getMessage());
 
 		return ResponseEntity.badRequest().body(error);
 	}
@@ -56,11 +57,11 @@ public class GlobalExceptionHandler {
 
 	// Handle unexpected errors
 	@ExceptionHandler(Exception.class)
-	public ResponseEntity<errorResponse> handleGeneralException(Exception ex) {
+	public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) {
 
 		 ex.printStackTrace();
 
-		    errorResponse error = new errorResponse(
+		    ErrorResponse error = new ErrorResponse(
 		            500,
 		            "Internal Server Error",
 		            "An unexpected error occurred"

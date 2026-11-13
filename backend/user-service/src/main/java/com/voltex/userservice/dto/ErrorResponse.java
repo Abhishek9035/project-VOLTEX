@@ -2,13 +2,13 @@ package com.voltex.userservice.dto;
 
 import java.time.LocalDateTime;
 
-public class errorResponse {
+public class ErrorResponse {
 	private int status;
 	private String error;
 	private String message;
 	private LocalDateTime timestamp;
 
-	public errorResponse(int status, String error, String message) {
+	public ErrorResponse(int status, String error, String message) {
 		this.status = status;
 		this.error = error;
 		this.message = message;

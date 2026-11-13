@@ -3,7 +3,7 @@ package com.voltex.userservice.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public class changePasswordRequest {
+public class ChangePasswordRequest {
 	@NotBlank
     private String currentPassword;
 

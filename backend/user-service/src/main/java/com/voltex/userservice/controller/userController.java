@@ -1,6 +1,6 @@
 package com.voltex.userservice.controller;
 
-import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,12 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.voltex.userservice.dto.LoginRequest;
 import com.voltex.userservice.dto.LoginResponse;
 import com.voltex.userservice.dto.UserResponse;
-import com.voltex.userservice.dto.changePasswordRequest;
-import com.voltex.userservice.dto.updateProfileRequest;
-import com.voltex.userservice.dto.userRequest;
-import com.voltex.userservice.entity.User;
-import com.voltex.userservice.exception.ResourceNotFoundException;
-import com.voltex.userservice.repository.UserRepository;
+import com.voltex.userservice.dto.ChangePasswordRequest;
+import com.voltex.userservice.dto.UpdateProfileRequest;
+import com.voltex.userservice.dto.UserRequest;
 import com.voltex.userservice.service.UserService;
 
 import jakarta.validation.Valid;
@@ -38,7 +35,7 @@ public class UserController {
 
 	// create and save the data of the user
 	@PostMapping("/register")
-	public ResponseEntity<UserResponse> registerUser(@Valid @RequestBody userRequest request) {
+	public ResponseEntity<UserResponse> registerUser(@Valid @RequestBody UserRequest request) {
 
 		UserResponse response = userService.registerUser(request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -56,7 +53,7 @@ public class UserController {
 	// Update user profile
 	@PutMapping("/{userId}")
 	public ResponseEntity<UserResponse> updateProfile(@PathVariable("userId") Long userId,
-			@Valid @RequestBody updateProfileRequest request) {
+			@Valid @RequestBody UpdateProfileRequest request) {
 
 		UserResponse response = userService.updateProfile(userId, request);
 
@@ -75,7 +72,7 @@ public class UserController {
 	// Change password
 	@PutMapping("/{userId}/change-password")
 	public ResponseEntity<String> changePassword(@PathVariable("userId") Long userId,
-			@Valid @RequestBody changePasswordRequest request) {
+			@Valid @RequestBody ChangePasswordRequest request) {
 
 		userService.changePassword(userId, request);
 

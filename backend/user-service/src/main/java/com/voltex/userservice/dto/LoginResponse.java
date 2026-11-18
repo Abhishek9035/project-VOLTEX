@@ -1,7 +1,11 @@
 package com.voltex.userservice.dto;
 
 import com.voltex.userservice.enums.UserRole;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
 public class LoginResponse {
 
 	private String accessToken;
@@ -15,46 +19,6 @@ public class LoginResponse {
 		this.tokenType = tokenType;
 		this.userId = userId;
 		this.email = email;
-		this.role = role;
-	}
-
-	public String getAccessToken() {
-		return accessToken;
-	}
-
-	public void setAccessToken(String accessToken) {
-		this.accessToken = accessToken;
-	}
-
-	public String getTokenType() {
-		return tokenType;
-	}
-
-	public void setTokenType(String tokenType) {
-		this.tokenType = tokenType;
-	}
-
-	public Long getUserId() {
-		return userId;
-	}
-
-	public void setUserId(Long userId) {
-		this.userId = userId;
-	}
-
-	public String getEmail() {
-		return email;
-	}
-
-	public void setEmail(String email) {
-		this.email = email;
-	}
-
-	public UserRole getRole() {
-		return role;
-	}
-
-	public void setRole(UserRole role) {
 		this.role = role;
 	}
 

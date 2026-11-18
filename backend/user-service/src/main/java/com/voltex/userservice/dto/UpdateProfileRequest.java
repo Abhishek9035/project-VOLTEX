@@ -2,7 +2,11 @@ package com.voltex.userservice.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
 public class UpdateProfileRequest {
 
 	@NotBlank(message = "Full name is required")
@@ -14,21 +18,5 @@ public class UpdateProfileRequest {
 
     public UpdateProfileRequest() {
     }
-
-	public String getFullName() {
-		return fullName;
-	}
-
-	public void setFullName(String fullName) {
-		this.fullName = fullName;
-	}
-
-	public String getPhone() {
-		return phone;
-	}
-
-	public void setPhone(String phone) {
-		this.phone = phone;
-	}
 
 }

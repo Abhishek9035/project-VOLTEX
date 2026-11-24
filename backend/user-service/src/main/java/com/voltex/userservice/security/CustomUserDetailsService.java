@@ -1,4 +1,4 @@
-package com.voltex.userservice.service;
+package com.voltex.userservice.security;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

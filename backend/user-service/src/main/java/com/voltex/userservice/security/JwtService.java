@@ -1,4 +1,4 @@
-package com.voltex.userservice.service;
+package com.voltex.userservice.security;
 
 import java.util.Date;
 

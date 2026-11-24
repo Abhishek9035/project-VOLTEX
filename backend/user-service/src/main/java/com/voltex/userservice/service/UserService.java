@@ -1,5 +1,6 @@
 package com.voltex.userservice.service;
 
+import com.voltex.userservice.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 

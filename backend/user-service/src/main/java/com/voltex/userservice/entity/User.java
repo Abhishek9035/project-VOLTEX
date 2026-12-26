@@ -1,9 +1,6 @@
 package com.voltex.userservice.entity;
 
-import java.time.LocalDateTime;
-
 import com.voltex.userservice.enums.UserRole;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,126 +11,125 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
 public class User {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-	@Column(nullable = false, length = 100)
-	private String fullName;
+    @Column(nullable = false, length = 100)
+    private String fullName;
 
-	@Column(nullable = false, unique = true, length = 150)
-	private String email;
+    @Column(nullable = false, unique = true, length = 150)
+    private String email;
 
-	@Column(nullable = false)
-	private String password;
+    @Column(nullable = false)
+    private String password;
 
-	@Column(length = 15)
-	private String phone;
+    @Column(length = 15)
+    private String phone;
 
-	@Enumerated(EnumType.STRING)
-	@Column(nullable = false)
-	private UserRole role;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UserRole role;
 
-	@Column(nullable = false)
-	private boolean active = true;
+    @Column(nullable = false)
+    private boolean active = true;
 
-	@Column(nullable = false, updatable = false)
-	private LocalDateTime createdAt;
-	
-	// updating the user profile
-	@Column(nullable = false)  
-	private LocalDateTime updatedAt;
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
 
-	// Default constructor required by JPA
-	public User() {
-	}
+    // updating the user profile
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
 
-	@PrePersist
-	protected void onCreate() {
-		createdAt = LocalDateTime.now();
-		updatedAt= LocalDateTime.now();	 // recording the time of update
-	}
-	
-	
-	public LocalDateTime getUpdatedAt() {
-		return updatedAt;
-	}
+    // Default constructor required by JPA
+    public User() {}
 
-	public void setUpdatedAt(LocalDateTime updatedAt) {
-		this.updatedAt = updatedAt;
-	}
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now(); // recording the time of update
+    }
 
-	@PreUpdate
-	protected void onUpdate() {
-	    this.updatedAt = LocalDateTime.now();
-	}
-	public Long getId() {
-		return id;
-	}
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
 
-	public String getFullName() {
-		return fullName;
-	}
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
 
-	public void setFullName(String fullName) {
-		this.fullName = fullName;
-	}
+    public Long getId() {
+        return id;
+    }
 
-	public String getEmail() {
-		return email;
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	public void setEmail(String email) {
-		this.email = email;
-	}
+    public String getFullName() {
+        return fullName;
+    }
 
-	public String getPassword() {
-		return password;
-	}
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
 
-	public void setPassword(String password) {
-		this.password = password;
-	}
+    public String getEmail() {
+        return email;
+    }
 
-	public String getPhone() {
-		return phone;
-	}
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-	public void setPhone(String phone) {
-		this.phone = phone;
-	}
+    public String getPassword() {
+        return password;
+    }
 
-	public UserRole getRole() {
-		return role;
-	}
+    public void setPassword(String password) {
+        this.password = password;
+    }
 
-	public void setRole(UserRole role) {
-		this.role = role;
-	}
+    public String getPhone() {
+        return phone;
+    }
 
-	public boolean isActive() {
-		return active;
-	}
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
 
-	public void setActive(boolean active) {
-		this.active = active;
-	}
+    public UserRole getRole() {
+        return role;
+    }
 
-	public LocalDateTime getCreatedAt() {
-		return createdAt;
-	}
+    public void setRole(UserRole role) {
+        this.role = role;
+    }
 
-	public void setCreatedAt(LocalDateTime createdAt) {
-		this.createdAt = createdAt;
-	}
+    public boolean isActive() {
+        return active;
+    }
 
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }

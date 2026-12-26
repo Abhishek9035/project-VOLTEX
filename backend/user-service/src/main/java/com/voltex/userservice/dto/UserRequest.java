@@ -24,6 +24,5 @@ public class UserRequest {
     @Size(max = 13, message = "Phone number cannot exceed 13 characters")
     private String phone;
 
-    public UserRequest() {
-    }
+    public UserRequest() {}
 }

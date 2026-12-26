@@ -22,10 +22,18 @@
         <spring-boot.version>4.2.1</spring-boot.version>
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
+        <!-- Latest H2 that Flyway is verified with; avoids the "newer than verified" warning in tests -->
+        <h2.version>2.3.232</h2.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <dependencyManagement>
         <dependencies>
+            <!-- Declared before the Boot BOM so it wins over the Boot-managed version -->
+            <dependency>
+                <groupId>com.h2database</groupId>
+                <artifactId>h2</artifactId>
+                <version>${h2.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>

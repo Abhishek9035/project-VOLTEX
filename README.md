@@ -37,6 +37,11 @@ Tests do not need Docker: they use the `test` profile (`src/test/resources/appli
 ```bash
 mvn -pl backend/command-service spring-boot:run
 ```
+Database services need the MySQL container from "Start infrastructure". `user-service` also needs a JWT signing key. It has no default, so the service fails at startup without one:
+```bash
+export JWT_SECRET=$(openssl rand -base64 32)
+mvn -pl backend/user-service spring-boot:run
+```
 
 Ports: Gateway 8080, User 8081, Station 8082, Command 8083, Charging 8084, Billing 8085, Notification 8086.
 Health example: `http://localhost:8083/actuator/health`

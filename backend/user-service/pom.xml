@@ -8,6 +8,9 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>user-service</artifactId>
+    <properties>
+        <jjwt.version>0.13.0</jjwt.version>
+    </properties>
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -77,22 +80,22 @@
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
-            <version>0.12.6</version>
+            <version>${jjwt.version}</version>
         </dependency>
 
         <!-- JWT Implementation -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-impl</artifactId>
-            <version>0.12.6</version>
+            <version>${jjwt.version}</version>
             <scope>runtime</scope>
         </dependency>
 
-        <!-- JWT Jackson Integration -->
+        <!-- JWT JSON serializer: Gson (version managed by Boot); jjwt-jackson would pull in Jackson 2 next to Boot 4's Jackson 3 -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-jackson</artifactId>
-            <version>0.12.6</version>
+            <artifactId>jjwt-gson</artifactId>
+            <version>${jjwt.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>

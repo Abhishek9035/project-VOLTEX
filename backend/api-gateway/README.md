@@ -1,6 +1,6 @@
 # api-gateway
 
-Java 17 / Spring Boot service module.
+Java 21 / Spring Boot service module.
 
 - Port: 8080
 - Health check: `http://localhost:8080/actuator/health`

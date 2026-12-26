@@ -1,6 +1,6 @@
 # VOLTEX EV Charging Platform
 
-Java 17 + Spring Boot 4.2 + Maven multi-module monorepo.
+Java 21 + Spring Boot 4.2 + Maven multi-module monorepo.
 
 ## Modules
 - `backend/api-gateway`: API entry point
@@ -16,7 +16,7 @@ Java 17 + Spring Boot 4.2 + Maven multi-module monorepo.
 Each service has its own `pom.xml`; the root POM aggregates modules and centralizes dependency versions.
 
 ## Prerequisites
-- JDK 17
+- JDK 21
 - Maven 3.9+
 - Docker Desktop with Docker Compose
 

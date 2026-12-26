@@ -1,6 +1,6 @@
 # station-service
 
-Java 17 / Spring Boot service module.
+Java 21 / Spring Boot service module.
 
 - Port: 8082
 - Health check: `http://localhost:8082/actuator/health`

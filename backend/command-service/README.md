@@ -1,6 +1,6 @@
 # command-service
 
-Java 17 / Spring Boot service module.
+Java 21 / Spring Boot service module.
 
 - Port: 8083
 - Health check: `http://localhost:8083/actuator/health`

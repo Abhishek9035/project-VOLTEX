@@ -1,6 +1,6 @@
 # Development Guidelines
 
-- Java 17 and the root Maven dependency management.
+- Java 21 and the root Maven dependency management.
 - Prefer constructor injection and thin controllers.
 - Keep business rules in service/domain layers.
 - Validate requests and return consistent errors.

@@ -7,6 +7,7 @@
     <packaging>pom</packaging>
     <name>VOLTEX Platform</name>
     <modules>
+        <module>backend/security-common</module>
         <module>backend/api-gateway</module>
         <module>backend/user-service</module>
         <module>backend/station-service</module>
@@ -24,6 +25,7 @@
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <!-- Latest H2 that Flyway is verified with; avoids the "newer than verified" warning in tests -->
         <h2.version>2.3.232</h2.version>
+        <jjwt.version>0.13.0</jjwt.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <dependencyManagement>
@@ -33,6 +35,11 @@
                 <groupId>com.h2database</groupId>
                 <artifactId>h2</artifactId>
                 <version>${h2.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.voltex</groupId>
+                <artifactId>security-common</artifactId>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>

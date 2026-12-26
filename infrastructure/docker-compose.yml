@@ -13,7 +13,8 @@ services:
       - voltex-mysql-data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$${MYSQL_ROOT_PASSWORD}"]
+      # Password through MYSQL_PWD, not -p, so it does not show in the process list.
+      test: ["CMD-SHELL", "MYSQL_PWD=$${MYSQL_ROOT_PASSWORD} mysqladmin ping -h localhost -u root"]
       interval: 10s
       timeout: 5s
       retries: 10

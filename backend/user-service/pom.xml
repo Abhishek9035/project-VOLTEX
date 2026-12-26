@@ -8,9 +8,6 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <artifactId>user-service</artifactId>
-    <properties>
-        <jjwt.version>0.13.0</jjwt.version>
-    </properties>
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>

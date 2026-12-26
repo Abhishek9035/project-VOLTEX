@@ -39,11 +39,16 @@ mvn -pl backend/command-service spring-boot:run -Dspring-boot.run.profiles=local
 ```
 Database services need the MySQL container from "Start infrastructure". They have no database defaults: set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`, or use the `local` profile (`application-local.yml`), which points at the local container. Never use the `local` profile in a deployed environment.
 
-`user-service` also needs a JWT signing key. It has no default, and the service fails at startup when the key is missing, not Base64, or shorter than 256 bits:
+Every service needs the JWT key in `JWT_SECRET`, and all services must use the same value: `user-service` signs tokens with it, and the other services verify them. It has no default, and a service fails at startup when the key is missing, not Base64, or shorter than 256 bits:
 ```bash
 export JWT_SECRET=$(openssl rand -base64 32)
 mvn -pl backend/user-service spring-boot:run -Dspring-boot.run.profiles=local
 ```
+
+### Security in the other services
+All services except `user-service` use the shared `backend/security-common` module. It denies by default: each request needs a valid `Authorization: Bearer <token>` from `user-service/login`, except `GET /actuator/health` and `/actuator/info`. The token's `role` becomes `ROLE_USER` or `ROLE_ADMIN`, so endpoints can use `@PreAuthorize("hasRole('ADMIN')")`. A service can replace the default by declaring its own `SecurityFilterChain` bean.
+
+These services check the signature and the expiry only. They do not see a password change or a deactivated account, so such a token stays valid there until it expires (10 minutes).
 
 ### user-service access rules
 - `POST /api/users/register` and `POST /api/users/login` are public. Each client address can call them 20 times a minute (429 after that).

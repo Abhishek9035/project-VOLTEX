@@ -1,0 +1,4 @@
+# Test profile.
+# Test-only signing key.
+jwt:
+  secret: dm9sdGV4LXRlc3Qtb25seS1zZWNyZXQta2V5LTI1Ni1iaXRzLWxvbmc=

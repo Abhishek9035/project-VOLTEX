@@ -12,3 +12,6 @@ management:
     web:
       exposure:
         include: health,info
+# Same Base64 key as user-service, which signs the tokens. No default on purpose.
+jwt:
+  secret: ${JWT_SECRET}

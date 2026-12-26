@@ -2,9 +2,12 @@ spring:
   application:
     name: user-service
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/voltex_user_service?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
-    username: ${DB_USERNAME:voltex}
-    password: ${DB_PASSWORD:voltex_dev_password}
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    # No database session held open while the response is written: queries stay in the service layer.
+    open-in-view: false
 server:
   port: ${SERVER_PORT:8081}
 management:

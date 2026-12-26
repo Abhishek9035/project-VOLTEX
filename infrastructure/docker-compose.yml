@@ -7,12 +7,14 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_root_password}
       MYSQL_USER: ${MYSQL_USER:-voltex}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-voltex_dev_password}
-    ports: ["3306:3306"]
+    # Bound to loopback only: reachable from this machine, not from the network.
+    ports: ["127.0.0.1:3306:3306"]
     volumes:
       - voltex-mysql-data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$${MYSQL_ROOT_PASSWORD}"]
+      # Password through MYSQL_PWD, not -p, so it does not show in the process list.
+      test: ["CMD-SHELL", "MYSQL_PWD=$${MYSQL_ROOT_PASSWORD} mysqladmin ping -h localhost -u root"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -20,7 +22,8 @@ services:
     image: apache/kafka:4.0.0
     container_name: voltex-kafka
     hostname: kafka
-    ports: ["9092:9092"]
+    # Bound to loopback only. PLAINTEXT Kafka has no authentication.
+    ports: ["127.0.0.1:9092:9092"]
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller

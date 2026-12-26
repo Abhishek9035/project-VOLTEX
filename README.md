@@ -35,13 +35,23 @@ Tests do not need Docker: they use the `test` profile (`src/test/resources/appli
 
 ## Run one service
 ```bash
-mvn -pl backend/command-service spring-boot:run
+mvn -pl backend/command-service spring-boot:run -Dspring-boot.run.profiles=local
 ```
-Database services need the MySQL container from "Start infrastructure". `user-service` also needs a JWT signing key. It has no default, so the service fails at startup without one:
+Database services need the MySQL container from "Start infrastructure". They have no database defaults: set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`, or use the `local` profile (`application-local.yml`), which points at the local container. Never use the `local` profile in a deployed environment.
+
+`user-service` also needs a JWT signing key. It has no default, and the service fails at startup when the key is missing, not Base64, or shorter than 256 bits:
 ```bash
 export JWT_SECRET=$(openssl rand -base64 32)
-mvn -pl backend/user-service spring-boot:run
+mvn -pl backend/user-service spring-boot:run -Dspring-boot.run.profiles=local
 ```
+
+### user-service access rules
+- `POST /api/users/register` and `POST /api/users/login` are public. Each client address can call them 20 times a minute (429 after that).
+- After 5 failed logins in 15 minutes, the email is locked for 15 minutes (429).
+- A user can read, update and deactivate only their own account (403 otherwise). An `ADMIN` can manage any account. Only the owner can change a password.
+- Registration always creates a `USER`. To make an admin, update the database: `UPDATE users SET role = 'ADMIN' WHERE email = '...';`
+- Changing a password invalidates all tokens issued before the change.
+- The rate limit and the login lock are kept in memory, per instance.
 
 Ports: Gateway 8080, User 8081, Station 8082, Command 8083, Charging 8084, Billing 8085, Notification 8086.
 Health example: `http://localhost:8083/actuator/health`

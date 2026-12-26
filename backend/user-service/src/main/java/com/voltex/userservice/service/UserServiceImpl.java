@@ -11,8 +11,14 @@ import com.voltex.userservice.enums.UserRole;
 import com.voltex.userservice.exception.DuplicateResourceException;
 import com.voltex.userservice.exception.InvalidRequestException;
 import com.voltex.userservice.exception.ResourceNotFoundException;
+import com.voltex.userservice.exception.TooManyRequestsException;
 import com.voltex.userservice.repository.UserRepository;
 import com.voltex.userservice.security.JwtService;
+import com.voltex.userservice.security.LoginAttemptService;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -22,12 +28,21 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginAttemptService loginAttemptService;
 
-    public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    // Hash compared against when the email is unknown, so that login takes the same time either way.
+    private volatile String dummyPasswordHash;
+
+    public UserServiceImpl(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            LoginAttemptService loginAttemptService) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     // This method represent registering the user data
@@ -47,16 +62,17 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setPhone(request.getPhone());
 
-        // if the user email ends with @voltex.com then the user role will set as
-        // "ADMIN" else "USER"
-        if (request.getEmail().toLowerCase().endsWith("@voltex.com")) {
-            user.setRole(UserRole.ADMIN);
-        } else {
-            user.setRole(UserRole.USER);
-        }
+        // Self-registration always creates a USER. Grant ADMIN in the database, never from user input.
+        user.setRole(UserRole.USER);
         user.setActive(true);
 
-        User savedUser = userRepository.save(user);
+        User savedUser;
+        try {
+            savedUser = userRepository.save(user);
+        } catch (DataIntegrityViolationException ex) {
+            // Two registrations with the same email at the same time: the unique key rejects the second one.
+            throw new DuplicateResourceException("Email is already registered");
+        }
 
         return new UserResponse(
                 savedUser.getId(),
@@ -117,6 +133,8 @@ public class UserServiceImpl implements UserService {
         }
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        // Tokens issued before this time stop working.
+        user.setPasswordChangedAt(LocalDateTime.now(ZoneOffset.UTC));
 
         userRepository.save(user);
     }
@@ -138,19 +156,35 @@ public class UserServiceImpl implements UserService {
 
         String email = request.getEmail().trim().toLowerCase();
 
-        User existingUser = userRepository
-                .findByEmail(email)
-                .filter(userObj -> userObj.isActive())
-                .orElseThrow(() -> new InvalidRequestException("Invalid email or password"));
+        if (loginAttemptService.isBlocked(email)) {
+            throw new TooManyRequestsException("Too many failed login attempts. Try again later.");
+        }
 
-        if (!passwordEncoder.matches(request.getPassword(), existingUser.getPassword())) {
+        Optional<User> existingUser = userRepository.findByEmail(email).filter(User::isActive);
 
+        // Always run one password check, also for an unknown or inactive email, so the response time does not
+        // tell whether the account exists.
+        String passwordHash = existingUser.map(User::getPassword).orElseGet(this::dummyPasswordHash);
+        boolean passwordMatches = passwordEncoder.matches(request.getPassword(), passwordHash);
+
+        if (existingUser.isEmpty() || !passwordMatches) {
+            loginAttemptService.loginFailed(email);
             throw new InvalidRequestException("Invalid email or password");
         }
 
-        String token = jwtService.generateToken(existingUser.getEmail(), existingUser.getRole());
+        loginAttemptService.loginSucceeded(email);
+        User user = existingUser.get();
+        String token = jwtService.generateToken(user.getEmail(), user.getRole());
 
-        return new LoginResponse(
-                token, "Bearer", existingUser.getId(), existingUser.getEmail(), existingUser.getRole());
+        return new LoginResponse(token, "Bearer", user.getId(), user.getEmail(), user.getRole());
+    }
+
+    private String dummyPasswordHash() {
+        String hash = dummyPasswordHash;
+        if (hash == null) {
+            hash = passwordEncoder.encode("voltex-dummy-password-for-timing");
+            dummyPasswordHash = hash;
+        }
+        return hash;
     }
 }

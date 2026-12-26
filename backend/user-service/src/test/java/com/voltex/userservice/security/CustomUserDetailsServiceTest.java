@@ -28,6 +28,7 @@ class CustomUserDetailsServiceTest {
 
     private static User user(boolean active) {
         User user = new User();
+        user.setId(7L);
         user.setEmail("admin@voltex.com");
         user.setPassword("encoded");
         user.setRole(UserRole.ADMIN);
@@ -46,6 +47,10 @@ class CustomUserDetailsServiceTest {
         assertThat(details.getAuthorities())
                 .extracting(GrantedAuthority::getAuthority)
                 .containsExactly("ROLE_ADMIN");
+        assertThat(details).isInstanceOfSatisfying(AuthenticatedUser.class, principal -> {
+            assertThat(principal.getId()).isEqualTo(7L);
+            assertThat(principal.isAdmin()).isTrue();
+        });
     }
 
     @Test

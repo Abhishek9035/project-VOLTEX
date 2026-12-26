@@ -9,19 +9,19 @@ import lombok.Data;
 public class UserRequest {
 
     @NotBlank(message = "Full name is required")
-    @Size(max = 50, message = "Full name cannot exceed 50 characters")
+    @Size(max = 100, message = "Full name cannot exceed 100 characters")
     private String fullName;
 
     @NotBlank(message = "Email is required")
     @Email(message = "Enter a valid email address")
-    @Size(max = 50)
+    @Size(max = 150, message = "Email cannot exceed 150 characters")
     private String email;
 
     @NotBlank(message = "Password is required")
     @Size(min = 8, max = 72, message = "Password must contain between 8 and 72 characters")
     private String password;
 
-    @Size(max = 13, message = "Phone number cannot exceed 13 characters")
+    @Size(max = 15, message = "Phone number cannot exceed 15 characters")
     private String phone;
 
     public UserRequest() {}

@@ -8,10 +8,12 @@ import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.security.SignatureException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Pure unit tests for {@link JwtService}; fields are injected directly instead of starting a Spring context.
+ * Pure unit tests for {@link JwtService}, without a Spring context.
  */
 class JwtServiceTest {
 
@@ -21,10 +23,7 @@ class JwtServiceTest {
     private JwtService jwtService;
 
     private static JwtService jwtService(String secret, long expirationMs) {
-        JwtService service = new JwtService();
-        ReflectionTestUtils.setField(service, "secret", secret);
-        ReflectionTestUtils.setField(service, "expiration", expirationMs);
-        return service;
+        return new JwtService(secret, expirationMs);
     }
 
     @BeforeEach
@@ -41,19 +40,26 @@ class JwtServiceTest {
     }
 
     @Test
-    void tokenIsValidOnlyForItsOwnSubject() {
+    void generatedTokenCarriesIssuedAt() {
         String token = jwtService.generateToken("kevin@gmail.com", UserRole.USER);
 
-        assertThat(jwtService.isTokenValid(token, "kevin@gmail.com")).isTrue();
-        assertThat(jwtService.isTokenValid(token, "someone@gmail.com")).isFalse();
+        assertThat(jwtService.extractAllClaims(token).getIssuedAt()).isNotNull();
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   ", "not base64 at all!", "c2hvcnQ="})
+    void missingOrWeakSecretFailsAtStartup(String secret) {
+        assertThatThrownBy(() -> new JwtService(secret, 60_000))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("jwt.secret");
     }
 
     @Test
     void expiredTokenIsRejected() {
         String token = jwtService(SECRET, -1_000).generateToken("kevin@gmail.com", UserRole.USER);
 
-        assertThatThrownBy(() -> jwtService.isTokenValid(token, "kevin@gmail.com"))
-                .isInstanceOf(ExpiredJwtException.class);
+        assertThatThrownBy(() -> jwtService.extractAllClaims(token)).isInstanceOf(ExpiredJwtException.class);
     }
 
     @Test

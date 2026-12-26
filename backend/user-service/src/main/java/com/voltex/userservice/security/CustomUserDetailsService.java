@@ -24,9 +24,6 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .filter(User::isActive)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found or inactive"));
 
-        return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
-                .password(user.getPassword())
-                .authorities("ROLE_" + user.getRole())
-                .build();
+        return AuthenticatedUser.from(user);
     }
 }

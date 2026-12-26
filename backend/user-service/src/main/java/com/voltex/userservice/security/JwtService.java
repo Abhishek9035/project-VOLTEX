@@ -12,15 +12,29 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class JwtService {
-    @Value("${jwt.secret}")
-    private String secret;
 
-    @Value("${jwt.expiration}")
-    private long expiration;
+    private final SecretKey signingKey;
+    private final long expiration;
 
-    private SecretKey getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(secret);
-        return Keys.hmacShaKeyFor(keyBytes);
+    public JwtService(@Value("${jwt.secret}") String secret, @Value("${jwt.expiration}") long expiration) {
+        this.signingKey = signingKey(secret);
+        this.expiration = expiration;
+    }
+
+    // Build the key once, at startup, so a missing or weak secret stops the service instead of failing later
+    // on the first request.
+    private static SecretKey signingKey(String secret) {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException(
+                    "jwt.secret is empty. Set JWT_SECRET to a Base64 key of at least 256 bits (openssl rand -base64 32).");
+        }
+        try {
+            return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret.trim()));
+        } catch (RuntimeException ex) {
+            throw new IllegalStateException(
+                    "jwt.secret must be Base64 and at least 256 bits (openssl rand -base64 32): " + ex.getMessage(),
+                    ex);
+        }
     }
 
     // Generate JWT token
@@ -34,7 +48,7 @@ public class JwtService {
                 .claim("role", role.name())
                 .issuedAt(now)
                 .expiration(expiryDate)
-                .signWith(getSigningKey())
+                .signWith(signingKey)
                 .compact();
     }
 
@@ -43,20 +57,12 @@ public class JwtService {
         return extractAllClaims(token).getSubject();
     }
 
-    // Extract all claims
+    // Verify the signature and the expiry, then return the claims. Throws JwtException when either fails.
     public Claims extractAllClaims(String token) {
         return Jwts.parser()
-                .verifyWith(getSigningKey())
+                .verifyWith(signingKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
-    }
-
-    // Validate JWT
-    public boolean isTokenValid(String token, String email) {
-        String tokenEmail = extractEmail(token);
-
-        return tokenEmail.equals(email)
-                && !extractAllClaims(token).getExpiration().before(new Date());
     }
 }

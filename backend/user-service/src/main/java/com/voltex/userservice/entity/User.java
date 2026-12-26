@@ -47,6 +47,10 @@ public class User {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    // Last password change, in UTC. Tokens issued before it are rejected.
+    @Column
+    private LocalDateTime passwordChangedAt;
+
     // Default constructor required by JPA
     public User() {}
 
@@ -131,5 +135,13 @@ public class User {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getPasswordChangedAt() {
+        return passwordChangedAt;
+    }
+
+    public void setPasswordChangedAt(LocalDateTime passwordChangedAt) {
+        this.passwordChangedAt = passwordChangedAt;
     }
 }

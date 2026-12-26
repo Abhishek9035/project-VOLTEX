@@ -1,6 +1,6 @@
 # VOLTEX EV Charging Platform
 
-Java 17 + Spring Boot + Maven multi-module monorepo.
+Java 17 + Spring Boot 4.2 + Maven multi-module monorepo.
 
 ## Modules
 - `backend/api-gateway`: API entry point
@@ -31,6 +31,7 @@ MySQL initialization SQL runs only when the data volume is first created. If you
 ```bash
 mvn clean verify
 ```
+Tests do not need Docker: they use the `test` profile (`src/test/resources/application-test.yml`), which points each service at an in-memory H2 database in MySQL mode and runs the real Flyway migrations. Modules build in parallel (`-T1C` in `.mvn/maven.config`).
 
 ## Run one service
 ```bash

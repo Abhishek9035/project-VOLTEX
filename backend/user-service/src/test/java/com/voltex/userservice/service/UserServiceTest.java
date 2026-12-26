@@ -1,221 +1,278 @@
 package com.voltex.userservice.service;
 
-import com.voltex.userservice.dto.*;
-import com.voltex.userservice.entity.User;
-import com.voltex.userservice.enums.UserRole;
-import com.voltex.userservice.repository.UserRepository;
-import com.voltex.userservice.security.JwtService;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.Optional;
+import com.voltex.userservice.dto.ChangePasswordRequest;
+import com.voltex.userservice.dto.LoginRequest;
+import com.voltex.userservice.dto.LoginResponse;
+import com.voltex.userservice.dto.UpdateProfileRequest;
+import com.voltex.userservice.dto.UserRequest;
+import com.voltex.userservice.dto.UserResponse;
+import com.voltex.userservice.entity.User;
+import com.voltex.userservice.enums.UserRole;
+import com.voltex.userservice.exception.DuplicateResourceException;
+import com.voltex.userservice.exception.InvalidRequestException;
+import com.voltex.userservice.exception.ResourceNotFoundException;
+import com.voltex.userservice.repository.UserRepository;
+import com.voltex.userservice.security.JwtService;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-
+/**
+ * Pure unit tests for {@link UserServiceImpl}: no Spring context, collaborators mocked.
+ */
 @ExtendWith(MockitoExtension.class)
-public class UserServiceTest {
-    @Mock
-    private UserRepository userRepository;
+class UserServiceTest {
 
-    @InjectMocks
-    private UserServiceImpl userServiceImpl;
+	@Mock
+	private UserRepository userRepository;
 
-    @Mock
-    private PasswordEncoder passwordEncoder;
+	@Mock
+	private PasswordEncoder passwordEncoder;
 
-    @Mock
-    private JwtService jwtService;
+	@Mock
+	private JwtService jwtService;
 
-    @Test
-    public void userRoleRegisterTest() {
-        UserRequest request = new UserRequest();
-        request.setFullName("Joe Marco");
-        request.setPhone("8984783421");
-        request.setPassword("joemarco@123");
-        request.setEmail("joemarco@gmail.com");
-        when(userRepository.existsByEmail("joemarco@gmail.com")).thenReturn(false);
-        when(passwordEncoder.encode("joemarco@123")).thenReturn("encoded");
+	@InjectMocks
+	private UserServiceImpl userService;
 
-        User user = new User();
-        user.setId(1L);
-        user.setFullName("Joe Marco");
-        user.setPassword("encoded");
-        user.setPhone("8984783421");
-        user.setEmail("joemarco@gmail.com");
-        user.setRole(UserRole.USER);
-        user.setActive(true);
+	@Captor
+	private ArgumentCaptor<User> userCaptor;
 
-        when(userRepository.save(any(User.class))).thenReturn(user);
+	private static User activeUser(Long id, String email, String encodedPassword) {
+		User user = new User();
+		user.setId(id);
+		user.setFullName("Kevin");
+		user.setEmail(email);
+		user.setPassword(encodedPassword);
+		user.setPhone("9089908978");
+		user.setRole(UserRole.USER);
+		user.setActive(true);
+		return user;
+	}
 
-        UserResponse response = userServiceImpl.registerUser(request);
-        assertEquals(1L, response.getId());
-        assertEquals("Joe Marco", response.getFullName());
-        assertEquals("joemarco@gmail.com", response.getEmail());
-        assertEquals("8984783421", response.getPhone());
-        assertEquals(UserRole.USER, response.getRole());
-        assertTrue(response.isActive());
+	private static UserRequest registerRequest(String fullName, String email, String password) {
+		UserRequest request = new UserRequest();
+		request.setFullName(fullName);
+		request.setEmail(email);
+		request.setPassword(password);
+		request.setPhone("8984783421");
+		return request;
+	}
 
-    }
+	// --- registerUser ---
 
-    @Test
-    public void adminRegisterTest() {
-        UserRequest request = new UserRequest();
-        request.setFullName("Joesph");
-        request.setPhone("8984783445");
-        request.setPassword("joesph@123");
-        request.setEmail("joesph@voltex.com");
-        when(userRepository.existsByEmail("joesph@voltex.com")).thenReturn(false);
-        when(passwordEncoder.encode("joesph@123")).thenReturn("encoded");
+	@ParameterizedTest(name = "{0} -> {1}")
+	@CsvSource({
+			"joemarco@gmail.com, USER",
+			"joesph@voltex.com, ADMIN",
+			"Joesph@VOLTEX.com, ADMIN" })
+	void registerUser_assignsRoleFromEmailDomain(String email, UserRole expectedRole) {
+		when(userRepository.existsByEmail(email.toLowerCase())).thenReturn(false);
+		when(passwordEncoder.encode("secret@123")).thenReturn("encoded");
+		when(userRepository.save(any(User.class))).thenAnswer(inv -> {
+			User saved = inv.getArgument(0);
+			saved.setId(1L);
+			return saved;
+		});
 
-        User user = new User();
-        user.setId(2L);
-        user.setFullName("Joesph");
-        user.setPassword("encoded");
-        user.setPhone("8984783445");
-        user.setEmail("joesph@voltex.com");
-        if (user.getEmail().endsWith("@voltex.com")) {
-            user.setRole(UserRole.ADMIN);
-        } else {
-            user.setRole(UserRole.USER);
-        }
-        user.setActive(true);
+		UserResponse response = userService.registerUser(registerRequest("  Joe Marco  ", email, "secret@123"));
 
-        when(userRepository.save(any(User.class))).thenReturn(user);
+		verify(userRepository).save(userCaptor.capture());
+		User persisted = userCaptor.getValue();
+		assertThat(persisted.getRole()).isEqualTo(expectedRole);
+		assertThat(persisted.getEmail()).isEqualTo(email.toLowerCase());
+		assertThat(persisted.getFullName()).isEqualTo("Joe Marco");
+		assertThat(persisted.getPassword()).isEqualTo("encoded");
+		assertThat(persisted.isActive()).isTrue();
 
-        UserResponse response = userServiceImpl.registerUser(request);
-        assertEquals(2L, response.getId());
-        assertEquals("Joesph", response.getFullName());
-        assertEquals("joesph@voltex.com", response.getEmail());
-        assertEquals("8984783445", response.getPhone());
-        assertEquals(UserRole.ADMIN, response.getRole());
-        assertTrue(response.isActive());
-    }
+		assertThat(response.getId()).isEqualTo(1L);
+		assertThat(response.getRole()).isEqualTo(expectedRole);
+		assertThat(response.getPhone()).isEqualTo("8984783421");
+		assertThat(response.isActive()).isTrue();
+	}
 
-    @Test
-    public void getUserDetails() {
+	@Test
+	void registerUser_rejectsDuplicateEmail() {
+		when(userRepository.existsByEmail("joe@gmail.com")).thenReturn(true);
 
-        User user = new User();
-        user.setId(1L);
-        user.setFullName("Joe");
-        user.setEmail("joe@gmail.com");
-        user.setPhone("8987903422");
-        user.setPassword("joe@123");
-        user.setRole(UserRole.USER);
-        user.setActive(true);
+		assertThatThrownBy(() -> userService.registerUser(registerRequest("Joe", " Joe@Gmail.com ", "secret@123")))
+				.isInstanceOf(DuplicateResourceException.class)
+				.hasMessage("Email is already registered");
 
-        when(userRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(user));
-        UserResponse response = userServiceImpl.getProfile(1L);
-        assertEquals(1L, response.getId());
-        assertEquals("Joe", response.getFullName());
-        assertEquals("joe@gmail.com", response.getEmail());
-        assertEquals("8987903422", response.getPhone());
-        assertEquals(UserRole.USER, response.getRole());
-        assertTrue(response.isActive());
-    }
+		verify(userRepository, never()).save(any());
+		verify(passwordEncoder, never()).encode(any());
+	}
 
-    @Test
-    public void updateUserProfile() {
-        User user = new User();
-        user.setId(1L);
-        user.setFullName("Kevin");
-        user.setEmail("kevin@gmail.com");
-        user.setPassword("kevin@123");
-        user.setPhone("9089908978");
-        user.setRole(UserRole.USER);
-        user.setActive(true);
+	// --- getProfile ---
 
-        UpdateProfileRequest request = new UpdateProfileRequest();
-        request.setFullName("Kevin Joe");
-        request.setPhone("9089908979");
+	@Test
+	void getProfile_returnsActiveUser() {
+		when(userRepository.findByIdAndActiveTrue(1L))
+				.thenReturn(Optional.of(activeUser(1L, "joe@gmail.com", "x")));
 
-        when(userRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(user));
-        when(userRepository.save(any(User.class))).thenReturn(user);
+		UserResponse response = userService.getProfile(1L);
 
-        UserResponse response = userServiceImpl.updateProfile(1L, request);
+		assertThat(response.getId()).isEqualTo(1L);
+		assertThat(response.getEmail()).isEqualTo("joe@gmail.com");
+		assertThat(response.getRole()).isEqualTo(UserRole.USER);
+		assertThat(response.isActive()).isTrue();
+	}
 
-        assertEquals("Kevin Joe", response.getFullName());
-        assertEquals("9089908979", response.getPhone());
+	@Test
+	void getProfile_throwsWhenUserMissingOrInactive() {
+		when(userRepository.findByIdAndActiveTrue(99L)).thenReturn(Optional.empty());
 
-    }
+		assertThatThrownBy(() -> userService.getProfile(99L))
+				.isInstanceOf(ResourceNotFoundException.class)
+				.hasMessage("Active user not found");
+	}
 
-    @Test
-    public void userDeactivateRequest() {
-        User user = new User();
-        user.setId(1L);
-        user.setFullName("Kevin");
-        user.setEmail("kevin@gmail.com");
-        user.setPassword("kevin@123");
-        user.setPhone("9089908978");
-        user.setRole(UserRole.USER);
-        user.setActive(true);
+	// --- updateProfile ---
 
-        when(userRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(user));
-        when(userRepository.save(any(User.class))).thenReturn(user);
+	@Test
+	void updateProfile_updatesNameAndPhone() {
+		User user = activeUser(1L, "kevin@gmail.com", "x");
+		when(userRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(user));
+		when(userRepository.save(user)).thenReturn(user);
 
-        userServiceImpl.deactivateAccount(1L);
-        if (user.isActive()) {
-            throw new AssertionError("User should be Inactive");
-        }
-    }
+		UpdateProfileRequest request = new UpdateProfileRequest();
+		request.setFullName("  Kevin Joe ");
+		request.setPhone("9089908979");
 
-    @Test
-    public void changePasswordRequest() {
-        User user = new User();
-        user.setId(1L);
-        user.setFullName("Kevin");
-        user.setEmail("kevin@gmail.com");
-        user.setPassword("oldEncodedPassword");
-        user.setPhone("9089908978");
-        user.setRole(UserRole.USER);
-        user.setActive(true);
+		UserResponse response = userService.updateProfile(1L, request);
 
-        ChangePasswordRequest passwordRequest = new ChangePasswordRequest();
-        passwordRequest.setCurrentPassword("kevin@123");
-        passwordRequest.setNewPassword("kevin@9035");
+		assertThat(response.getFullName()).isEqualTo("Kevin Joe");
+		assertThat(response.getPhone()).isEqualTo("9089908979");
+	}
 
-        when(userRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("kevin@123", "oldEncodedPassword"))
-                .thenReturn(true);
+	@Test
+	void updateProfile_throwsWhenUserMissing() {
+		when(userRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.empty());
 
-        when(passwordEncoder.encode("kevin@9035")).thenReturn("newEncodedPassword");
-        userServiceImpl.changePassword(1L, passwordRequest);
-        assertEquals("newEncodedPassword", user.getPassword());
-    }
+		assertThatThrownBy(() -> userService.updateProfile(1L, new UpdateProfileRequest()))
+				.isInstanceOf(ResourceNotFoundException.class);
+		verify(userRepository, never()).save(any());
+	}
 
-    @Test
-    public void userLoginRequest() {
-        LoginRequest request = new LoginRequest();
-        request.setEmail("kevin@gmail.com");
-        request.setPassword("kevin@123");
+	// --- deactivateAccount ---
 
-        User user = new User();
-        user.setId(1L);
-        user.setEmail("kevin@gmail.com");
-        user.setPassword("EncodedPassword");
-        user.setRole(UserRole.USER);
-        user.setActive(true);
+	@Test
+	void deactivateAccount_marksUserInactive() {
+		User user = activeUser(1L, "kevin@gmail.com", "x");
+		when(userRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(user));
 
-        when(userRepository.findByEmail("kevin@gmail.com")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("kevin@123", "EncodedPassword"))
-                .thenReturn(true);
+		userService.deactivateAccount(1L);
 
-        when(jwtService.generateToken("kevin@gmail.com",UserRole.USER)).thenReturn("dummy-jwt-token");
+		verify(userRepository).save(user);
+		assertThat(user.isActive()).isFalse();
+	}
 
-        LoginResponse response = userServiceImpl.login(request);
+	// --- changePassword ---
 
-        assertEquals("dummy-jwt-token", response.getAccessToken());
-        assertEquals("Bearer", response.getTokenType());
-        assertEquals(1L, response.getUserId());
-        assertEquals("kevin@gmail.com", response.getEmail());
-        assertEquals(UserRole.USER, response.getRole());
+	@Test
+	void changePassword_encodesAndStoresNewPassword() {
+		User user = activeUser(1L, "kevin@gmail.com", "oldEncoded");
+		when(userRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(user));
+		when(passwordEncoder.matches("kevin@123", "oldEncoded")).thenReturn(true);
+		when(passwordEncoder.encode("kevin@9035")).thenReturn("newEncoded");
 
-    }
+		ChangePasswordRequest request = new ChangePasswordRequest();
+		request.setCurrentPassword("kevin@123");
+		request.setNewPassword("kevin@9035");
+		userService.changePassword(1L, request);
 
+		verify(userRepository).save(user);
+		assertThat(user.getPassword()).isEqualTo("newEncoded");
+	}
+
+	@Test
+	void changePassword_rejectsWrongCurrentPassword() {
+		User user = activeUser(1L, "kevin@gmail.com", "oldEncoded");
+		when(userRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(user));
+		when(passwordEncoder.matches("wrong", "oldEncoded")).thenReturn(false);
+
+		ChangePasswordRequest request = new ChangePasswordRequest();
+		request.setCurrentPassword("wrong");
+		request.setNewPassword("kevin@9035");
+
+		assertThatThrownBy(() -> userService.changePassword(1L, request))
+				.isInstanceOf(InvalidRequestException.class)
+				.hasMessage("Current password is incorrect");
+		assertThat(user.getPassword()).isEqualTo("oldEncoded");
+		verify(userRepository, never()).save(any());
+	}
+
+	// --- login ---
+
+	@Test
+	void login_returnsBearerTokenForValidCredentials() {
+		User user = activeUser(1L, "kevin@gmail.com", "encoded");
+		when(userRepository.findByEmail("kevin@gmail.com")).thenReturn(Optional.of(user));
+		when(passwordEncoder.matches("kevin@123", "encoded")).thenReturn(true);
+		when(jwtService.generateToken("kevin@gmail.com", UserRole.USER)).thenReturn("jwt-token");
+
+		LoginResponse response = userService.login(loginRequest(" Kevin@Gmail.com ", "kevin@123"));
+
+		assertThat(response.getAccessToken()).isEqualTo("jwt-token");
+		assertThat(response.getTokenType()).isEqualTo("Bearer");
+		assertThat(response.getUserId()).isEqualTo(1L);
+		assertThat(response.getEmail()).isEqualTo("kevin@gmail.com");
+		assertThat(response.getRole()).isEqualTo(UserRole.USER);
+	}
+
+	@Test
+	void login_rejectsWrongPassword() {
+		User user = activeUser(1L, "kevin@gmail.com", "encoded");
+		when(userRepository.findByEmail("kevin@gmail.com")).thenReturn(Optional.of(user));
+		when(passwordEncoder.matches("bad", "encoded")).thenReturn(false);
+
+		assertThatThrownBy(() -> userService.login(loginRequest("kevin@gmail.com", "bad")))
+				.isInstanceOf(InvalidRequestException.class)
+				.hasMessage("Invalid email or password");
+		verify(jwtService, never()).generateToken(any(), any());
+	}
+
+	@Test
+	void login_rejectsInactiveUserWithoutCheckingPassword() {
+		User user = activeUser(1L, "kevin@gmail.com", "encoded");
+		user.setActive(false);
+		when(userRepository.findByEmail("kevin@gmail.com")).thenReturn(Optional.of(user));
+
+		assertThatThrownBy(() -> userService.login(loginRequest("kevin@gmail.com", "kevin@123")))
+				.isInstanceOf(InvalidRequestException.class)
+				.hasMessage("Invalid email or password");
+		verify(passwordEncoder, never()).matches(any(), any());
+	}
+
+	@Test
+	void login_rejectsUnknownEmail() {
+		when(userRepository.findByEmail("nobody@gmail.com")).thenReturn(Optional.empty());
+
+		assertThatThrownBy(() -> userService.login(loginRequest("nobody@gmail.com", "x")))
+				.isInstanceOf(InvalidRequestException.class);
+	}
+
+	private static LoginRequest loginRequest(String email, String password) {
+		LoginRequest request = new LoginRequest();
+		request.setEmail(email);
+		request.setPassword(password);
+		return request;
+	}
 }

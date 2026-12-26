@@ -1,0 +1,14 @@
+# Test profile: in-memory H2 (MySQL mode) so tests run Flyway migrations without a live MySQL.
+spring:
+  datasource:
+    url: jdbc:h2:mem:user_service;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      # Fail fast if JPA entities drift from the Flyway schema.
+      ddl-auto: validate
+jwt:
+  # Base64 of a 256-bit test-only key. Never use outside tests.
+  secret: dm9sdGV4LXRlc3Qtb25seS1zZWNyZXQta2V5LTI1Ni1iaXRzLWxvbmc=
+  expiration: 600000

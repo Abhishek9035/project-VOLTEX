@@ -5,6 +5,9 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  jpa:
+    # No database session held open while the response is written: queries stay in the service layer.
+    open-in-view: false
 server:
   port: ${SERVER_PORT:8081}
 management:
